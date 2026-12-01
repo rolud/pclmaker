@@ -8,8 +8,8 @@
 
 1. **App password:** `POST /api/login` compares `APP_PASSWORD` with `crypto.timingSafeEqual` and sets a signed cookie (Hono `setSignedCookie`, `SESSION_SECRET`, 30 days, `HttpOnly`, `SameSite=Lax`, `Secure` only behind HTTPS). `POST /api/logout` clears it. In-memory rate limit: 5 attempts per minute per IP.
 2. **Auth middleware** on `/api/*`; only `/api/login` and `/api/health` are public.
-3. **Spotify routes:** `GET /api/auth/login`, `GET /api/auth/callback`, `GET /api/me` (connection status), `POST /api/auth/disconnect`.
-4. **Resource routes** (zod schemas in `packages/shared`):
+3. **Spotify routes:** `GET /api/auth/login`, `GET /api/auth/callback` (redirect URI `${BASE_URL}/api/auth/callback`, ADR-005), `GET /api/me` (connection status), `POST /api/auth/disconnect`.
+4. **Resource routes** (zod schemas in `apps/server/src/api/schemas.ts`):
 
 | Method | Path | Purpose |
 | --- | --- | --- |
@@ -25,8 +25,8 @@
 | POST | `/api/playlists/:id/sync` | Sync now |
 | GET | `/api/playlists/:id/runs` | Last 20 runs |
 
-5. **Scheduler:** croner with `SYNC_CRON` and `TZ`, `protect: true` against overlap, calling `syncAll()`. Next run time exposed on `/api/health`.
-6. **Typed client:** export the Hono app type so the web app uses `hc` with end-to-end types.
+5. **Scheduler (ADR-009):** node-cron with `SYNC_CRON` and `TZ`, calling `syncAll()`. Overlap is prevented by our own in-process lock, shared by cron and "sync now". The next run time on `/api/health` is computed from `SYNC_CRON`.
+6. **Typed client:** export the Hono app type so the web app uses `hc` with end-to-end types. `web` imports **types only** from `server` (the app type and `z.infer` types), never runtime code.
 7. **Static serving:** in production the server serves the built web app and falls back to `index.html` for client routes.
 8. **Logging:** structured logs (pino) for each sync run and each Spotify error, written to stdout and to a log file at `DATA_DIR/logs/pclmaker.log`, rotated daily with the last 14 files kept (pino-roll). Tokens are never logged.
 

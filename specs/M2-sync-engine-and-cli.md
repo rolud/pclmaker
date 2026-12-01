@@ -11,13 +11,15 @@
    - `playlist_shows`: `playlist_id` (FK, cascade), `spotify_show_id`, `position`, `name`, `publisher`, `image_url`, `added_at`; PK (`playlist_id`, `spotify_show_id`).
    - `sync_runs`: `id`, `playlist_id`, `trigger` (`cron` | `manual`), `started_at`, `finished_at`, `status`, `episodes_count`, `error`.
 2. **Global fallbacks:** `DEFAULT_LOOKBACK_DAYS` in `.env` (default 7), used when `lookback_days` is null; `DEFAULT_MAX_EPISODES_PER_SHOW` in `.env` (default 1), used when `max_episodes_per_show` is null.
-3. **Pure core** `buildEpisodeList(shows, episodesByShow, { lookbackDays, maxPerShow }, now)` in `apps/server/src/sync`: no I/O, returns ordered episode URIs. Shows in `position` order; for each show, episodes released on or after `now − lookbackDays`, newest first, keeping at most `maxPerShow` of them.
-4. **Runner** `syncPlaylist(id)` and `syncAll()`:
-   - Fetch episodes per show (paginate until past the window).
+3. **Pure core** `buildEpisodeList(shows, episodesByShow, { lookbackDays, maxPerShow }, now)` in `packages/core` (ADR-003): no I/O, no clock reads (`now` is injected), returns ordered episode URIs. Shows in `position` order; for each show, episodes released on or after `now − lookbackDays`, newest first, keeping at most `maxPerShow` of them.
+4. **Runner** `syncPlaylist(id)` and `syncAll()` in `apps/server/src/runner`, using the `packages/spotify` client:
+   - Fetch episodes per show (paginate until past the window). Episodes only; skip episodes unavailable in the user's market (ADR-008).
+   - Respect the 10,000-item playlist limit (ADR-008).
+   - A playlist deleted on Spotify marks the sync as broken; it is never recreated (ADR-008).
    - `PUT /playlists/{id}/items` with the first 100 URIs (an empty list clears it), then `POST` the rest in chunks of 100.
    - If a show's episodes fail to load, skip only that show, rebuild the playlist from the remaining shows, and record a warning on the run naming the skipped show.
    - One playlist failing never stops the others.
-   - A process-wide lock prevents two syncs from overlapping.
+   - A process-wide in-process lock prevents two syncs from overlapping. The same lock is shared by the cron and "sync now" (ADR-009).
 5. **Repository layer** for playlists and shows: create (as a private Spotify playlist), attach existing, add show, remove show, reorder (rewrite positions in one transaction), set lookback, set episode cap, enable/disable, delete (DB only, never deletes on Spotify).
 6. **CLI commands:** `playlist create <name>`, `playlist attach <spotifyId> [--force]`, `playlist list`, `show add <playlistId> <showId>`, `show remove`, `show move <playlistId> <showId> <position>`, `playlist set-days <id> <n>`, `playlist set-cap <id> <n>`, `sync [playlistId]`, `runs [playlistId]`.
 7. **Overwrite guard:** `attach` reads the playlist's item count and refuses without `--force` when it is above 0. Only owned playlists can be attached.

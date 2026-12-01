@@ -11,8 +11,8 @@
 - Show cards with artwork, publisher and latest episode date.
 - Playlist preview: the episodes the next sync would write, without writing them.
 - Toasts for sync results; relative times ("synced 3 h ago").
-- Candidate: settings page for the values now in `.env` (needs its own ADR first).
-- "Followed shows" picker: add the `user-library-read` scope, wrap `GET /me/shows` in `SpotifyClient`, and offer followed shows next to search on the playlist screen. Update the ADR scope list first; existing instances must log in to Spotify again to grant the new scope.
+- Out of scope until a new ADR: settings page for the values now in `.env`. Defaults stay in env vars.
+- Out of scope until a new ADR adds the scope (ADR-006 stands): "Followed shows" picker: add the `user-library-read` scope, wrap `GET /me/shows` in `SpotifyClient`, and offer followed shows next to search on the playlist screen. A new ADR must change the scope list first; existing instances must log in to Spotify again to grant the new scope.
 
 ## Acceptance (draft)
 

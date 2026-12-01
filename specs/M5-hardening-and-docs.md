@@ -12,7 +12,7 @@
    - Show removed from Spotify: skip it, record a warning on the run.
    - Release dates with day or month precision: treat as the start of that period in `TZ`.
 2. **Data hygiene:** prune `sync_runs` older than 90 days on each cron run.
-3. **README:** what it does; Development Mode limits (Premium required, 5 users); creating the Spotify app; redirect URIs for both login paths; `.env` reference; running in dev and prod; keeping it running (systemd unit example); backups (`data/` folder, including logs); security note that the SQLite file holds a refresh token.
+3. **README:** what it does; Development Mode limits (Premium required, 5 users); creating the Spotify app; redirect URIs for both login paths (`${BASE_URL}/api/auth/callback` and `http://127.0.0.1:${PORT}/api/auth/callback`, never `localhost`); `.env` reference; running in dev and prod; keeping it running (systemd unit example); backups (`data/` folder, including logs); security note that the SQLite file holds a refresh token.
 4. **Self-host guides:** loopback login on a headless box via SSH tunnel; HTTPS via Caddy reverse proxy.
 5. **Repo hygiene:** `CHANGELOG.md`, issue templates, a short `CONTRIBUTING.md`.
 

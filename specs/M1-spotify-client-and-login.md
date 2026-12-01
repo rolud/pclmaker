@@ -9,9 +9,10 @@
 1. **Schema:** `spotify_account` table (single row, `id = 1`): `spotify_user_id`, `display_name`, `access_token`, `refresh_token`, `expires_at`, `scopes`, `updated_at`. Tokens stored in plaintext (ADR). The DB file is created with `0600` permissions.
 2. **OAuth (Authorization Code):** scopes `playlist-read-private`, `playlist-modify-private`, `playlist-modify-public`. Random `state`, verified on callback.
 3. **Two login paths:**
-   - `pnpm cli login` starts a temporary listener on `127.0.0.1`, prints the authorize URL, stores tokens, exits.
-   - `GET /api/auth/login` and `GET /api/auth/callback` on the server, for HTTPS reverse-proxy setups (wired in M3).
-4. **`SpotifyClient`** (own `fetch` wrapper in `apps/server/src/spotify`):
+   - `pnpm cli login` starts a temporary listener on `127.0.0.1:${PORT}`, prints the authorize URL, stores tokens, exits. Redirect URI: `http://127.0.0.1:${PORT}/api/auth/callback`.
+   - `GET /api/auth/login` and `GET /api/auth/callback` on the server, for HTTPS reverse-proxy setups (wired in M3). Redirect URI: `${BASE_URL}/api/auth/callback`.
+   - There is no `SPOTIFY_REDIRECT_URI` (ADR-005, ADR-013). Never use `localhost`; always `127.0.0.1`.
+4. **`SpotifyClient`** (own `fetch` wrapper in `packages/spotify`, ADR-003/010; no third-party SDKs):
    - Refreshes the access token when it expires within 60 s, and persists rotated refresh tokens.
    - On 429, waits for `Retry-After` and retries (max 3).
    - On 5xx, retries with backoff (max 3).
@@ -35,6 +36,6 @@ Sync logic; the HTTP API beyond the callback route.
 
 ## Tests
 
-`SpotifyClient` against a mocked `fetch`: refresh, 429 with `Retry-After`, 5xx retry, pagination. Zod schema fixtures captured from real responses.
+`SpotifyClient` against msw handlers in `packages/spotify/test/` (ADR-015): refresh, 429 with `Retry-After`, 5xx retry, pagination. Zod schema fixtures shaped like real responses, with fake IDs (never real Spotify IDs).
 
-Note: the optional `user-library-read` scope (pick from followed shows) is deferred to M6; v1 uses only the three scopes above.
+Note: only the three ADR-006 scopes are requested. The `user-library-read` scope (pick from followed shows) is out of scope until a new ADR adds it.
