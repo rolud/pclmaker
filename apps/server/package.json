@@ -1,0 +1,44 @@
+{
+  "name": "@pclmaker/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "pclmaker server: Hono API, OAuth, DB, scheduler, CLI and sync runner",
+  "type": "module",
+  "exports": {
+    ".": {
+      "@pclmaker/source": "./src/api/index.ts",
+      "types": "./dist/api/index.d.ts",
+      "default": "./dist/api/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch --conditions=@pclmaker/source src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "cli": "tsx --conditions=@pclmaker/source src/cli/main.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --conditions=@pclmaker/source src/db/migrate.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@pclmaker/core": "workspace:*",
+    "@pclmaker/spotify": "workspace:*",
+    "better-sqlite3": "13.2.0",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.23",
+    "node-cron": "4.6.0",
+    "pino": "10.4.0",
+    "pino-roll": "4.0.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.11",
+    "drizzle-kit": "0.31.11",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

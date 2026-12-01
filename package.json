@@ -1,0 +1,29 @@
+{
+  "name": "pclmaker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Self-hosted tool that keeps Spotify podcast playlists filled with the latest episodes of chosen shows",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26 <27"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @pclmaker/server --filter @pclmaker/web dev",
+    "build": "pnpm -r build",
+    "start": "pnpm --filter @pclmaker/server start",
+    "cli": "pnpm --silent --filter @pclmaker/server cli",
+    "db:generate": "pnpm --filter @pclmaker/server db:generate",
+    "db:migrate": "pnpm --filter @pclmaker/server db:migrate",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check": "pnpm lint && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "typescript": "7.0.2"
+  }
+}

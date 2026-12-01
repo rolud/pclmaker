@@ -38,9 +38,9 @@ Any Spotify code; any UI beyond the Vite starter.
 
 ## Acceptance criteria
 
-- [ ] Fresh clone + `pnpm install && pnpm build` succeeds on Node 26.
-- [ ] Starting the server without `.env` exits non-zero and names every missing variable.
-- [ ] `pnpm db:migrate` creates `data/pclmaker.sqlite`.
+- [x] Fresh clone + `pnpm install && pnpm build` succeeds on Node 26.
+- [x] Starting the server without `.env` exits non-zero and names every missing variable.
+- [x] `pnpm db:migrate` creates `data/pclmaker.sqlite`.
 - [ ] CI is green on the first PR.
 
 ## Tests
